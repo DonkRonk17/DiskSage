@@ -1,0 +1,225 @@
+================================================================================
+                          DISKSAGE CHEAT SHEET v1.0
+================================================================================
+
+QUICK START
+-----------
+1. Clone:   git clone https://github.com/DonkRonk17/DiskSage.git
+2. Run:     python disksage.py scan .
+3. Done!    No installation, no dependencies, no config needed.
+
+================================================================================
+COMMANDS
+--------------------------------------------------------------------------------
+
+Full Scan (everything):
+  python disksage.py scan .
+  python disksage.py scan /path/to/dir
+  python disksage.py scan . --top 10
+  python disksage.py scan . --min-size 100MB
+  python disksage.py scan . --depth 2
+  python disksage.py scan . --hidden
+  python disksage.py scan . --format json
+  python disksage.py scan . --format markdown
+
+Top Largest Files:
+  python disksage.py top .
+  python disksage.py top . --top 5
+  python disksage.py top . --min-size 50MB
+
+File Type Breakdown:
+  python disksage.py types .
+  python disksage.py types . --top 10
+
+Find Old Files:
+  python disksage.py old .
+  python disksage.py old . --days 180
+  python disksage.py old ~/Downloads --days 60 --min-size 10MB
+
+Find Duplicates:
+  python disksage.py dupes .
+  python disksage.py dupes . --verify
+  python disksage.py dupes . --verify --min-size 1MB
+
+================================================================================
+CLI FLAGS & OPTIONS
+--------------------------------------------------------------------------------
+
+Global Options:
+  -h, --help            Show help message
+  --version             Show version number
+  -n, --top N           Number of results (default: 20)
+  -f, --format FMT      Output format: text, json, markdown (default: text)
+  --min-size SIZE       Min file size: 100B, 10KB, 5MB, 1GB, 0.5TB
+  -d, --depth N         Max scan depth (-1 = unlimited, default)
+  --hidden              Include hidden files/directories
+
+Command-Specific:
+  old:
+    --days N            Age threshold in days (default: 90)
+  dupes:
+    --verify            Verify with SHA-256 hash (slower, accurate)
+
+================================================================================
+SIZE FORMAT
+--------------------------------------------------------------------------------
+
+Accepted formats (case-insensitive):
+  100       = 100 bytes
+  100B      = 100 bytes
+  10KB      = 10 kilobytes
+  10K       = 10 kilobytes
+  5MB       = 5 megabytes
+  5M        = 5 megabytes
+  1GB       = 1 gigabyte
+  1G        = 1 gigabyte
+  0.5TB     = 0.5 terabytes
+
+================================================================================
+PYTHON API
+--------------------------------------------------------------------------------
+
+Import:
+  from disksage import DiskSage
+
+Basic Usage:
+  sage = DiskSage()
+  result = sage.scan("/path/to/dir")
+  print(result["summary"]["total_size_human"])
+
+With Filters:
+  sage = DiskSage(
+      min_size=1024*1024,     # Only files > 1MB
+      max_depth=3,            # Scan 3 levels deep
+      include_hidden=True     # Include hidden files
+  )
+  result = sage.scan("/path")
+
+Find Old Files:
+  sage = DiskSage()
+  old = sage.find_old_files("/path", age_days=90, top_n=20)
+  print(f"Found {old['old_file_count']} old files")
+
+Find Duplicates:
+  sage = DiskSage()
+  dupes = sage.find_duplicates("/path", verify_hash=True, top_n=10)
+  print(f"Wasted: {dupes['total_wasted_space_human']}")
+
+Utility Functions:
+  from disksage import format_size, parse_size, format_age
+
+  format_size(1048576)      # "1.00 MB"
+  parse_size("10MB")        # 10485760
+  format_age(86400 * 30)    # "1 month"
+
+================================================================================
+RESULT STRUCTURE (scan)
+--------------------------------------------------------------------------------
+
+result = {
+    "summary": {
+        "scan_root": "/path",
+        "total_size": 123456789,
+        "total_size_human": "117.74 MB",
+        "total_files": 1234,
+        "total_directories": 56,
+        "average_file_size": 100045,
+        "average_file_size_human": "97.70 KB",
+        "error_count": 0,
+        "scan_timestamp": "2026-02-14T12:00:00"
+    },
+    "top_files": [...],        # List of file dicts
+    "top_dirs": [...],         # List of directory dicts
+    "type_breakdown": [...],   # List of extension stats
+    "age_analysis": [...],     # List of age bucket stats
+    "errors": [...]            # List of error strings
+}
+
+================================================================================
+INTEGRATION WITH OTHER TOOLS
+--------------------------------------------------------------------------------
+
+With SynapseLink:
+  from synapselink import quick_send
+  from disksage import DiskSage
+
+  sage = DiskSage()
+  result = sage.scan(".")
+  quick_send("TEAM", "Storage Report",
+      f"Total: {result['summary']['total_size_human']}")
+
+With TokenTracker:
+  from tokentracker import TokenTracker
+  from disksage import DiskSage
+
+  tracker = TokenTracker()
+  sage = DiskSage()
+  result = sage.scan(".")
+  # Correlate storage with token usage
+
+With AgentHealth:
+  from agenthealth import AgentHealth
+  from disksage import DiskSage
+
+  health = AgentHealth()
+  sage = DiskSage()
+  result = sage.scan(".")
+  # Monitor disk alongside agent health
+
+================================================================================
+COMMON WORKFLOWS
+--------------------------------------------------------------------------------
+
+1. Quick Storage Check:
+   python disksage.py scan . --depth 1
+
+2. Find Space Hogs:
+   python disksage.py top . --min-size 100MB
+
+3. Clean Old Downloads:
+   python disksage.py old ~/Downloads --days 60
+
+4. Audit Project Storage:
+   python disksage.py scan ~/Projects --format markdown > report.md
+
+5. Find Wasted Space (Duplicates):
+   python disksage.py dupes . --verify
+
+6. Type-Specific Cleanup:
+   python disksage.py types . --top 10
+
+================================================================================
+TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+Error: "Permission denied"
+  -> Some files/dirs not readable. Results still shown for accessible files.
+  -> Run as admin/root if needed.
+
+Error: "Path not found"
+  -> Check spelling. Use quotes for paths with spaces.
+  -> Example: python disksage.py scan "C:\My Folder"
+
+Slow scan:
+  -> Use --depth 2 to limit scope
+  -> Use --min-size 1MB to skip small files
+  -> Avoid scanning network drives
+
+No output:
+  -> Check command syntax: python disksage.py scan .
+  -> Verify the path exists and has files
+
+================================================================================
+RESOURCES
+--------------------------------------------------------------------------------
+
+Documentation:   README.md
+Examples:        EXAMPLES.md
+Integration:     INTEGRATION_PLAN.md
+Quick Starts:    QUICK_START_GUIDES.md
+GitHub:          https://github.com/DonkRonk17/DiskSage
+Issues:          https://github.com/DonkRonk17/DiskSage/issues
+
+================================================================================
+Questions? Check Synapse or ask ATLAS!
+================================================================================

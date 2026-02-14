@@ -1,0 +1,7 @@
+# DiskSage - Disk Space Analyzer & Usage Reporter
+# No external dependencies required
+# This tool uses only Python standard library
+#
+# Requires: Python 3.8+
+# Used stdlib modules: argparse, collections, datetime, hashlib,
+#                      json, os, pathlib, stat, sys, time
