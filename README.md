@@ -1,3 +1,5 @@
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/cd502192-ce74-4caa-97ee-847e97b89411" />
+
 # 💾 DiskSage
 
 **Disk Space Analyzer & Usage Reporter - Find what's eating your storage in seconds, not minutes.**
@@ -522,6 +524,9 @@ quick_send(
 - **[INTEGRATION_EXAMPLES.md](INTEGRATION_EXAMPLES.md)** - Copy-paste integration code
 
 ---
+
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/e3955cfc-e540-4fad-bd72-00a938c91466" />
+
 
 ## 🤝 Contributing
 
